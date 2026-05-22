@@ -1,0 +1,27 @@
+services:
+  init-certs:
+    image: alpine:latest
+    container_name: kopia-init-certs
+    environment:
+      - SERVER_NAME=${SERVER_NAME:-kopia-server}
+    volumes:
+      - ./data/certs:/certs
+      - ./data/config:/config
+      - ./scripts/init-certs.sh:/scripts/init-certs.sh:ro
+    entrypoint: ["/bin/sh", "/scripts/init-certs.sh"]
+    restart: "no"
+
+  init-repository:
+    image: kopia/kopia:${KOPIA_VERSION}
+    container_name: kopia-init-repository
+    volumes:
+      - ./data/config:/app/config
+      - ./data/repository:/app/repository
+      - ./scripts/init-repository.sh:/scripts/init-repository.sh:ro
+    environment:
+      - KOPIA_PASSWORD=${KOPIA_PASSWORD}
+    entrypoint: ["/bin/sh", "/scripts/init-repository.sh"]
+    restart: "no"
+    depends_on:
+      init-certs:
+        condition: service_completed_successfully

@@ -1,0 +1,16 @@
+services:
+  kopia:
+    image: kopia/kopia:${KOPIA_VERSION}
+    container_name: kopia-repo-server
+    # TODO tailscale
+    network_mode: host
+    volumes:
+      - ./data/config:/app/config
+      - ./data/certs:/app/certs:ro
+      - ./data/repository:/app/repository
+      - ./scripts/run-kopia.sh:/scripts/run-kopia.sh:ro
+      - /:/to_backup:ro
+    environment:
+      - KOPIA_PASSWORD=${KOPIA_PASSWORD}
+    entrypoint: ["/bin/sh", "/scripts/run-kopia.sh"]
+    restart: unless-stopped
